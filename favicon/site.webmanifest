@@ -3,13 +3,13 @@
   "short_name": "JBSite",
   "icons": [
     {
-      "src": "web-app-manifest-192x192.png?v=7970a3ea28",
+      "src": "web-app-manifest-192x192.png?v=4c1d9bfdaf",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "web-app-manifest-512x512.png?v=5350dcdcb6",
+      "src": "web-app-manifest-512x512.png?v=9f3d0426b4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
