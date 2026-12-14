@@ -48,6 +48,16 @@ a{color:inherit}
 .tag{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#FFFBF0;background:#0A0A0A;padding:2px 6px;align-self:flex-start}
 @media(max-width:760px){.board{grid-template-columns:1fr}.notice.wide{grid-column:span 1;max-width:none}.masthead{padding-bottom:18px}.masthead-name{font-size:28px}.notice{box-shadow:6px 6px 0 #0A0A0A}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
+.glass-card{min-width:0}
+.glass-preview{display:block;background:#000}
+.glass-preview img{display:block;width:100%;height:auto}
+.glass-actions{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.glass-actions a{padding:10px 0;font-weight:bold}
+.glass-actions a:first-child{padding:10px 14px;background:#0A0A0A;color:#FFFBF0;text-decoration:none}
+.glass-actions a:hover{text-decoration:underline}
+.glass-preview:focus-visible,.glass-actions a:focus-visible{outline:3px solid #4a30c0;outline-offset:3px}
+.site-nav{flex-wrap:wrap}
+.notice{min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -62,8 +72,20 @@ a{color:inherit}
 <a href="https://github.com/jeremysball" target="_blank" rel="noopener">GitHub</a>
 </nav>
 </header>
-<section class="board" aria-label="Pinned notes">
-<article class="notice wide featured">
+<section class="board" aria-label="Projects and notes">
+<article class="notice wide featured glass-card">
+<h2 class="notice-title"><a href="/glass/">Lustreware Glass</a></h2>
+<a class="glass-preview" href="/glass/">
+<img src="/glass/waveform.png" width="960" height="306" alt="Open the player to see the waveform bend under the glass playhead">
+</a>
+<p class="notice-desc">Pause the audio and drag the playhead across a peak. Switch the glass off and you can see exactly which lines moved.</p>
+<div class="notice-desc glass-actions">
+<a href="/glass/">Try the player</a>
+<a href="/glass/preview.mp4">Watch 12 seconds</a>
+<a href="https://github.com/jeremysball/lustreware-glass">Source on GitHub</a>
+</div>
+</article>
+<article class="notice wide">
 <span class="tag">essay · 2026-08-23</span>
 <div class="notice-date"><time datetime="2026-08-23">2026-08-23</time> · 7 primary sources</div>
 <h2 class="notice-title"><a href="/essays/lighting-the-dark-factory.html">Lighting the Dark Factory: Full Synthesis and Application</a></h2>
