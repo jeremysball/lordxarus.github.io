@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lustreware Glass · Jeremy Ball</title>
+<link rel="stylesheet" href="player.css"></head>
+<body>
+<main>
+<header><a href="/">← Jeremy Ball</a><a href="https://github.com/jeremysball/lustreware-glass" target="_blank" rel="noopener">GitHub ↗</a></header>
+<h1><img src="title.png" alt="Lustreware Glass"></h1>
+<p>Drag the lens over a peak. Watch the lines bend as they cross the edge of the glass.</p>
+<p id="fallback">If the player doesn’t load, <a href="preview.mp4">watch the 12-second video</a>.</p>
+<section id="player" aria-label="Waveform player">
+<div class="scope">
+<canvas aria-hidden="true"></canvas>
+<input type="range" id="seek" min="0" max="12" step="0.001" value="4.79" aria-label="Position in recording"></div>
+<div class="row">
+<button id="play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="icon" d="M6 3L21 12L6 21Z"/></svg></button>
+<div id="clock" class="mono"><span id="now">0:04.79</span><span id="total"> / 0:12</span></div>
+<button id="load"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 19h18M12 15V3M6 9l6-6 6 6"/></svg>Open audio</button>
+<input id="file" type="file" accept="audio/*"></div>
+<div class="tools"><span role="group" aria-label="Lens finish">
+<button data-lens="luminous" aria-pressed="true">Luminous</button>
+<button data-lens="crystal" aria-pressed="false">Crystal</button>
+<button data-lens="liquid" aria-pressed="false">Liquid</button>
+<button data-lens="off" aria-pressed="false">Off</button></span>
+<button hidden id="reset">Reset audio</button></div>
+<div id="note" role="status">12-second loop · Audio stays on this device.</div>
+</section>
+<footer><details><summary>How it works</summary>
+<p>Each vertical line shows the peak amplitude in a short piece of the recording. The lens samples a clean copy of the waveform at the current playback position. Turn the lens off while paused to compare the same samples.</p>
+<p>The loop is synthesized in this page. You can also open a short recording of your own. With the waveform focused, use the arrow keys to move the playhead by a tenth of a second or Shift and an arrow to move a second.</p>
+<p><a href="https://github.com/jeremysball/lustreware-glass/blob/main/src/luminous-lens.mjs">Luminous renderer</a> · <a href="https://github.com/jeremysball/lustreware-glass/blob/main/src/dark-lens.mjs">Dark finishes</a></p>
+<p>The sampled Canvas 2D lens began as a Codex Astra prototype for Jeremy
+Ball. The Light Table work added smooth coverage and lighting, localized
+bevel sampling and optional transport density. The demo and test fixtures
+were created for this project.</p><pre>MIT License
+
+Copyright (c) 2026 Jeremy Ball
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details><a class="sig" href="preview.mp4">12-second video ↗</a></footer>
+</main>
+<script type="module" src="player.js"></script>
+</body>
+</html>
