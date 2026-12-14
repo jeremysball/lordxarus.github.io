@@ -1,12 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64"><svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-  <rect width="64" height="64" rx="8" fill="#181818"></rect>
-  <text x="29" y="42" font-family="monospace, monospace" font-size="32" fill="#39FF14" text-anchor="middle">
-    <tspan>&gt;</tspan>
-    <tspan>
-      _
-      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.2s" repeatCount="indefinite"></animate>
-    </tspan>
-  </text>
-</svg><style>@media (prefers-color-scheme: light) { :root { filter: none; } }
-@media (prefers-color-scheme: dark) { :root { filter: none; } }
-</style></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-labelledby="title">
+  <title id="title">Rook inspecting a rainbow pixel</title>
+  <defs>
+    <linearGradient id="spectrum" x1="0" y1="0.2" x2="1" y2="0.8">
+      <stop stop-color="#ff1763"/>
+      <stop offset=".19" stop-color="#ff5a13"/>
+      <stop offset=".35" stop-color="#ffcf00"/>
+      <stop offset=".50" stop-color="#0bd576"/>
+      <stop offset=".66" stop-color="#00baff"/>
+      <stop offset=".83" stop-color="#3445ff"/>
+      <stop offset="1" stop-color="#ac18f4"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" fill="black"/>
+  <path fill="white" d="M2 28 V16 C2 9 8 4 16 4 S30 9 30 16 V20 L32 23 L30 22 V28 Z"/>
+  <path d="M5.5 23 Q4.8 21 5.5 18
+    Q4 14 6.5 11.5 L6.2 12.5 Q8 9.6 12.2 11
+    C17.4 5.8 24.3 10.8 29 19.7 L27.5 19.5 L32 23
+    Q28 22.2 24 20.2 L22 20.7 L20.6 22.5 L18.4 25.2
+    Q20.4 25.2 20.5 26 H15.7 Q15.8 25.3 17 25.1
+    L19 21.8 L17.4 21.3 L16.1 22.5 L13.8 25.1 Q15 25.4 15 26 H10
+    Q10.4 25.2 11.8 25.1 L14.5 21.8 Q13.2 19.2 11.3 18.7 Q8.7 18.9 5.5 23 Z"/>
+  <path fill="white" d="M5.9 21.5 Q5.9 18.1 7.4 18.2 Q9.3 17.4 9.2 18.8 Z
+    M14.3 13 Q18 16 25.7 18.4 Q17.6 18.1 14.3 13 Z"/>
+  <circle fill="white" cx="7.45" cy="16.6" r=".78"/>
+  <rect x="4" y="24" width="3" height="3" fill="url(#spectrum)"/>
+</svg>
