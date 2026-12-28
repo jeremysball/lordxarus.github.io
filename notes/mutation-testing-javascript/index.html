@@ -22,10 +22,10 @@ main{border:4px solid;background:#FFFBF0;box-shadow:6px 6px #0A0A0A;padding:clam
 h1,h2{line-height:1.15;text-wrap:balance}
 h1{margin:0;font-size:clamp(1.6rem,6vw,2.65rem)}
 h2{font-size:1.25rem;margin:1.6em 0 .5em}
-p{font:1.2rem/1.55 serif;max-width:68ch}
+p{font:1.18rem/1.55 Georgia, 'Times New Roman', serif;max-width:68ch}
 code{font-family:ui-monospace,monospace}
 p code{font-size:.85em}
-pre{padding:12px;font:clamp(.8125rem,3.8vw,1rem)/1.5 ui-monospace,monospace;white-space:pre-wrap}
+pre{padding:12px;font:clamp(.8125rem,3.4vw,1rem)/1.5 ui-monospace,monospace;white-space:pre-wrap}
 label:not([hidden]){display:flex;align-items:center;gap:10px;min-height:48px;background:#FFF1DC;padding:4px 10px;font-size:.9375rem;font-weight:bold;cursor:pointer}
 input{width:1.3rem;height:1.3rem;flex:none;accent-color:#4a30c0}
 table{width:100%;border-collapse:collapse;text-align:center;font-size:clamp(.8125rem,3.6vw,1rem);font-variant-numeric:tabular-nums}
@@ -37,7 +37,7 @@ footer{margin-top:24px}
 @media(max-width:400px){
   body{padding-inline:12px}
   main{padding-inline:10px}
-  pre{padding-inline:6px}
+  pre{padding-inline:6px;font-size:clamp(.765rem,3.31vw,.875rem)}
   label:not([hidden]){font-size:.875rem;padding-inline:4px}
 }
 </style>
@@ -46,13 +46,14 @@ footer{margin-top:24px}
 <header><a href="/">Jeremy Ball · Notes</a></header>
 <main>
 <h1>A rounding error the tests missed</h1>
-<p>A download indicator should round the percentage down. At 199 of 200 bytes, the download is 99.5% complete. Rounding to the nearest integer would display 100% with one byte still to go.</p>
-<p>During a refactor, the test for rounding checked that the indicator displayed 33% after downloading 1 MiB of a 3 MiB file. To see whether the test would catch a change in the rounding rule, the coding agent replaced <code>Math.floor</code> with <code>Math.round</code> and ran the same four tests. All four passed.</p>
+<p>After 199 bytes of a 200-byte file have downloaded, the transfer is 99.5% complete. The progress indicator rounds down to 99%. Rounding to the nearest integer would show 100% with one byte still to go.</p>
+<p>During a refactor, a coding agent ran a <strong>mutation test</strong> on the download label. It deliberately replaced <code>Math.floor</code> with <code>Math.round</code> to see which tests would catch the error. All four passed, including the test for rounding.</p>
 
-<h2>Changing the test input</h2>
-<p>The problem was the choice of 1 MiB. Both functions return 33 for 33⅓. At 2 MiB, the percentage is 66⅔. <code>Math.floor</code> returns 66 and <code>Math.round</code> returns 67.</p>
+<h2>Why the rounding test passed</h2>
+<p>The test expected the label to show 33% after the first MiB of a 3 MiB file. At that point the exact percentage is 33⅓%, so both functions give the expected result.</p>
+<p>The agent kept the file size at 3 MiB and moved the check to 2 MiB. At 66⅔%, rounding down gives 66% and rounding to the nearest integer gives 67%.</p>
 <section id="experiment" aria-label="Rounding tests">
-<label hidden><input type="checkbox" id="second"> Include the 2 MiB case</label>
+<label hidden><input type="checkbox" id="second" checked> Show the 2 MiB comparison</label>
 <table aria-label="Download percentages for a 3 MiB file">
 <thead><tr><th>Received</th><th>Expected</th><th>Floor</th><th>Round</th></tr></thead>
 <tbody id="results">
@@ -60,44 +61,55 @@ footer{margin-top:24px}
 <tr><th scope="row">2 MiB</th><td>66%</td><td>66%</td><td class="fail" aria-label="67%, failed">67%</td></tr>
 </tbody>
 </table>
-<output for="second" id="verdict">The version using Math.round fails the second test.</output>
+<output for="second" id="verdict">Math.round fails at 2 MiB.</output>
 </section>
-<p>With the expected value set to 66%, the revised test failed on the same change to <code>Math.round</code>. It passed again after the agent restored <code>Math.floor</code>.</p>
-<p>This is a mutation test. The deliberate change to the code is the mutation. The result tells us the revised test can detect this particular error. It says nothing about whether the indicator handles an unknown file size, for example.</p>
+<p>The revised test expected 66%. It was the only one of the four to fail. After the agent restored <code>Math.floor</code>, all four passed again.</p>
+<p>Both inputs exercised the same line of code. The difference was the fractional part of the percentage. Below 0.5, the two functions agree. At 0.5 or above, they differ by one. Checking for 99% at 199 of 200 bytes would have caught the same error.</p>
 
 <h2>Reproducing the comparison</h2>
-<p>This JavaScript isolates the percentage calculation. The full test also checked the text of the download label.</p>
+<p>The original test checked the full download label. This JavaScript example isolates the percentage calculation. Run it in a browser console. The first three checks pass and the last one throws <code>Error: Expected 66%, got 67%</code>.</p>
 <pre><code>function check(fn, mib, want) {
-  const got = fn(100 * mib / 3)
-  console.log(fn.name, mib, got)
-  if (got !== want) {
+  const value = fn(100 * mib / 3)
+  if (value !== want) {
     throw Error(
       `Expected ${want}%, ` +
-      `got ${got}%`
+      `got ${value}%`
     )
   }
 }
 
-for (const fn of [
-  Math.floor, Math.round
-]) {
-  check(fn, 1, 33)
-  check(fn, 2, 66)
-}</code></pre>
-<p>The last check intentionally throws <code>Error: Expected 66%, got 67%</code> because <code>Math.round</code> returns 67 at 2 MiB.</p>
+check(Math.floor, 1, 33)
+check(Math.round, 1, 33)
+check(Math.floor, 2, 66)
+check(Math.round, 2, 66)</code></pre>
 <footer><a href="/essays/lighting-the-dark-factory.html">Related essay · Lighting the Dark Factory</a></footer>
 </main>
 <script>
 const second = document.getElementById('second')
-const row = document.getElementById('results').rows[1]
+const rows = document.getElementById('results').rows
 const verdict = document.getElementById('verdict')
-const failure = verdict.textContent
-function update() {
-  row.hidden = !second.checked
-  verdict.textContent = second.checked ? failure : 'Both versions pass.'
+
+function compare() {
+  const errors = []
+  for (const [i, received, expected] of [[0, 1, 33], [1, 2, 66]]) {
+    const row = rows[i]
+    row.hidden = i === 1 && !second.checked
+    if (row.hidden) continue
+    const percent = 100 * received / 3
+    const results = [Math.floor(percent), Math.round(percent)]
+    for (const [j, actual] of results.entries()) {
+      const cell = row.cells[j + 2]
+      const wrong = actual !== expected
+      cell.textContent = actual + '%'
+      cell.classList.toggle('fail', wrong)
+      cell.setAttribute('aria-label', actual + (wrong ? '%, failed' : '%, passed'))
+      if (wrong) errors.push((j === 0 ? 'Math.floor' : 'Math.round') + ' fails at ' + received + ' MiB.')
+    }
+  }
+  verdict.textContent = errors.length ? errors.join(' ') : 'Both versions pass.'
 }
-second.addEventListener('change', update)
-update()
+second.addEventListener('change', compare)
+compare()
 second.labels[0].hidden = false
 </script>
 </body>
