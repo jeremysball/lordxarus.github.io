@@ -5,11 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mutation testing in JavaScript · A rounding error in a download indicator</title>
 <meta name="description" content="Four tests passed after Math.round replaced Math.floor in a download indicator. Changing the test input from one third to two thirds exposed the error.">
+<meta name="author" content="Jeremy Ball">
 <link rel="canonical" href="https://jeremyball.me/notes/mutation-testing-javascript/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Mutation testing in JavaScript · A rounding error in a download indicator">
 <meta property="og:description" content="Four tests passed after Math.round replaced Math.floor in a download indicator. Changing the test input from one third to two thirds exposed the error.">
 <meta property="og:url" content="https://jeremyball.me/notes/mutation-testing-javascript/">
+<meta property="article:author" content="https://jeremyball.me/about.html">
+<meta property="og:image" content="https://jeremyball.me/notes/mutation-testing-javascript/rounding.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="At 1 MiB of a 3 MiB download, floor and round both give 33%. At 2 MiB, floor gives 66% and round fails the test with 67%.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mutation testing in JavaScript · A rounding error in a download indicator">
+<meta name="twitter:description" content="Four tests passed after Math.round replaced Math.floor in a download indicator. Changing the test input from one third to two thirds exposed the error.">
+<meta name="twitter:image" content="https://jeremyball.me/notes/mutation-testing-javascript/rounding.png">
+<meta name="twitter:image:alt" content="At 1 MiB of a 3 MiB download, floor and round both give 33%. At 2 MiB, floor gives 66% and round fails the test with 67%.">
 <link rel="icon" href="/favicon.ico?v=48cdc24482" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg?v=e405702955" sizes="any">
 <style>
@@ -43,14 +55,15 @@ footer{margin-top:24px}
 </style>
 </head>
 <body>
-<header><a href="/">Jeremy Ball · Notes</a></header>
+<header><a href="/">Notes</a> · By <a href="/about.html" rel="author">Jeremy Ball</a></header>
 <main>
 <h1>A rounding error the tests missed</h1>
 <p>After 199 bytes of a 200-byte file have downloaded, the transfer is 99.5% complete. The progress indicator rounds down to 99%. Rounding to the nearest integer would show 100% with one byte still to go.</p>
 <p>During a refactor, a coding agent ran a <strong>mutation test</strong> on the download label. It deliberately replaced <code>Math.floor</code> with <code>Math.round</code> to see which tests would catch the error. All four passed, including the test for rounding.</p>
 
 <h2>Why the rounding test passed</h2>
-<p>The test expected the label to show 33% after the first MiB of a 3 MiB file. At that point the exact percentage is 33⅓%, so both functions give the expected result.</p>
+<p>The four tests covered six cases. Two had no known file size, two gave exactly 50%, and one checked the 100% cap.</p>
+<p>Only one case involved a fractional percentage. After 1 MiB of a 3 MiB file, the test expected 33%. Both functions gave 33% because the exact value was 33⅓%.</p>
 <p>The agent kept the file size at 3 MiB and moved the check to 2 MiB. At 66⅔%, rounding down gives 66% and rounding to the nearest integer gives 67%.</p>
 <section id="experiment" aria-label="Rounding tests">
 <label hidden><input type="checkbox" id="second" checked> Show the 2 MiB comparison</label>
@@ -67,7 +80,7 @@ footer{margin-top:24px}
 <p>Both inputs exercised the same line of code. The difference was the fractional part of the percentage. Below 0.5, the two functions agree. At 0.5 or above, they differ by one. Checking for 99% at 199 of 200 bytes would have caught the same error.</p>
 
 <h2>Reproducing the comparison</h2>
-<p>The original test checked the full download label. This JavaScript example isolates the percentage calculation. Run it in a browser console. The first three checks pass and the last one throws <code>Error: Expected 66%, got 67%</code>.</p>
+<p>The original tests checked the full download label. The four calls below check just the percentage, using both rounding rules at 1 MiB and 2 MiB. Run them in a browser console. The first three checks pass and the last one throws <code>Error: Expected 66%, got 67%</code>.</p>
 <pre><code>function check(fn, mib, want) {
   const value = fn(100 * mib / 3)
   if (value !== want) {
