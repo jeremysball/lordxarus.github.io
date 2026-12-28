@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mutation testing in JavaScript with a rounding bug · Jeremy Ball</title>
-<meta name="description" content="Swap Math.floor for Math.round in a download percentage. Try two tests to see why one misses the bug and the other catches it.">
+<title>Mutation testing in JavaScript · A rounding error in a download indicator</title>
+<meta name="description" content="Four tests passed after Math.round replaced Math.floor in a download indicator. Changing the test input from one third to two thirds exposed the error.">
 <link rel="canonical" href="https://jeremyball.me/notes/mutation-testing-javascript/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Mutation testing in JavaScript with a rounding bug · Jeremy Ball">
-<meta property="og:description" content="Swap Math.floor for Math.round in a download percentage. Try two tests to see why one misses the bug and the other catches it.">
+<meta property="og:title" content="Mutation testing in JavaScript · A rounding error in a download indicator">
+<meta property="og:description" content="Four tests passed after Math.round replaced Math.floor in a download indicator. Changing the test input from one third to two thirds exposed the error.">
 <meta property="og:url" content="https://jeremyball.me/notes/mutation-testing-javascript/">
 <link rel="icon" href="/favicon.ico?v=48cdc24482" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg?v=e405702955" sizes="any">
@@ -22,87 +22,95 @@ main{border:4px solid;background:#FFFBF0;box-shadow:6px 6px #0A0A0A;padding:clam
 h1,h2{line-height:1.15;text-wrap:balance}
 h1{margin:0;font-size:clamp(1.6rem,6vw,2.65rem)}
 h2{font-size:1.25rem;margin:1.6em 0 .5em}
-p:last-child{margin-bottom:0}
-code,pre{font-family:inherit}
-pre{padding:12px;font-size:.875rem;white-space:pre-wrap}
-label{display:flex;align-items:center;gap:10px;min-height:48px;background:#FFF1DC;padding:4px 10px;font-weight:bold;cursor:pointer}
+p{font:1.18rem/1.55 Georgia, 'Times New Roman', serif;max-width:68ch}
+code{font-family:ui-monospace,monospace}
+p code{font-size:.85em}
+pre{padding:12px;font:clamp(.8125rem,3.4vw,1rem)/1.5 ui-monospace,monospace;white-space:pre-wrap}
+label:not([hidden]){display:flex;align-items:center;gap:10px;min-height:48px;background:#FFF1DC;padding:4px 10px;font-size:.9375rem;font-weight:bold;cursor:pointer}
 input{width:1.3rem;height:1.3rem;flex:none;accent-color:#4a30c0}
-table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:clamp(.8rem,3.6vw,1rem);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:clamp(.8125rem,3.6vw,1rem);font-variant-numeric:tabular-nums}
 th,td{padding:8px 2px;line-height:1.4}
 tbody tr{border-bottom:2px solid}
-td.pass{color:#135834}td.fail{background:#ffdfd4;color:#861e09;font-weight:bold}
+.fail{background:#ffdfd4;color:#861e09;font-weight:bold;text-decoration:underline double}
 output{display:block;margin-top:12px;font-weight:bold}
+footer{margin-top:24px}
+@media(max-width:400px){
+  body{padding-inline:12px}
+  main{padding-inline:10px}
+  pre{padding-inline:6px;font-size:clamp(.765rem,3.31vw,.875rem)}
+  label:not([hidden]){font-size:.875rem;padding-inline:4px}
+}
 </style>
 </head>
 <body>
 <header><a href="/">Jeremy Ball · Notes</a></header>
 <main>
-<h1>Would your test catch this rounding bug?</h1>
-<p>A download is one third complete. The display says 33%. The test passes. Could the rounding rule still be wrong?</p>
-<p>The display must <strong>round down</strong> to a whole percent. The total byte count must be positive, with <code>0 ≤ done ≤ total</code>.</p>
-<p>Mutation testing checks the test itself. Make one change in a copy of the code and run the same test against it. Here the copy, called a <strong>mutant</strong>, uses <code>Math.round</code> instead of <code>Math.floor</code>.</p>
-<section hidden id="experiment" aria-label="Rounding tests">
-<label><input type="checkbox" id="second"> Include the 2/3 test</label>
-<table aria-label="Download percentages and test results">
-<thead><tr><th>Done</th><th>Expect</th><th>Floor</th><th>Round</th></tr></thead>
-<tbody id="results"></tbody>
+<h1>A rounding error the tests missed</h1>
+<p>After 199 bytes of a 200-byte file have downloaded, the transfer is 99.5% complete. The progress indicator rounds down to 99%. Rounding to the nearest integer would show 100% with one byte still to go.</p>
+<p>During a refactor, a coding agent ran a <strong>mutation test</strong> on the download label. It deliberately replaced <code>Math.floor</code> with <code>Math.round</code> to see which tests would catch the error. All four passed, including the test for rounding.</p>
+
+<h2>Why the rounding test passed</h2>
+<p>The test expected the label to show 33% after the first MiB of a 3 MiB file. At that point the exact percentage is 33⅓%, so both functions give the expected result.</p>
+<p>The agent kept the file size at 3 MiB and moved the check to 2 MiB. At 66⅔%, rounding down gives 66% and rounding to the nearest integer gives 67%.</p>
+<section id="experiment" aria-label="Rounding tests">
+<label hidden><input type="checkbox" id="second" checked> Show the 2 MiB comparison</label>
+<table aria-label="Download percentages for a 3 MiB file">
+<thead><tr><th>Received</th><th>Expected</th><th>Floor</th><th>Round</th></tr></thead>
+<tbody id="results">
+<tr><th scope="row">1 MiB</th><td>33%</td><td>33%</td><td>33%</td></tr>
+<tr><th scope="row">2 MiB</th><td>66%</td><td>66%</td><td class="fail" aria-label="67%, failed">67%</td></tr>
+</tbody>
 </table>
-<output for="second" aria-live="polite" id="verdict"></output>
+<output for="second" id="verdict">Math.round fails at 2 MiB.</output>
 </section>
-<h2>Why the second test matters</h2>
-<p>At 1/3, the percentage is 33⅓. Both functions return 33, so the mutant survives. The test runs the changed line but can’t tell which function ran.</p>
-<p>At 2/3, the percentage is 66⅔. Rounding down gives 66. Rounding to the nearest integer gives 67. The test expects 66, so it fails only for the mutant. That’s what it means to <strong>kill a mutant</strong>.</p>
-<h2>Try it in a JavaScript console</h2>
-<p>Paste this into a browser console. The expected values, 33 and 66, come directly from the rule to round down.</p>
-<pre><code>function percent(done, total) {
-  return Math.floor(100 * done / total)
-}
+<p>The revised test expected 66%. It was the only one of the four to fail. After the agent restored <code>Math.floor</code>, all four passed again.</p>
+<p>Both inputs exercised the same line of code. The difference was the fractional part of the percentage. Below 0.5, the two functions agree. At 0.5 or above, they differ by one. Checking for 99% at 199 of 200 bytes would have caught the same error.</p>
 
-function mutant(done, total) {
-  return Math.round(100 * done / total)
-}
-
-for (const [done, expected] of [[1, 33], [2, 66]]) {
-  for (const fn of [percent, mutant]) {
-    const actual = fn(done, 3)
-    const result = actual === expected ? 'pass' : 'fail'
-    console.log(fn.name, done + '/3', actual, result)
+<h2>Reproducing the comparison</h2>
+<p>The original test checked the full download label. This JavaScript example isolates the percentage calculation. Run it in a browser console. The first three checks pass and the last one throws <code>Error: Expected 66%, got 67%</code>.</p>
+<pre><code>function check(fn, mib, want) {
+  const value = fn(100 * mib / 3)
+  if (value !== want) {
+    throw Error(
+      `Expected ${want}%, ` +
+      `got ${value}%`
+    )
   }
 }
-// percent 1/3 33 pass
-// mutant 1/3 33 pass
-// percent 2/3 66 pass
-// mutant 2/3 67 fail</code></pre>
-<p>These tests catch this rounding error. They don’t tell you what happens when the download finishes. What if the display stops at 99%? Add a test for 3 out of 3 bytes and expect 100.</p>
-<p>For more on what a passing test can tell you, read <a href="/essays/lighting-the-dark-factory.html">Lighting the Dark Factory</a>.</p>
+
+check(Math.floor, 1, 33)
+check(Math.round, 1, 33)
+check(Math.floor, 2, 66)
+check(Math.round, 2, 66)</code></pre>
+<footer><a href="/essays/lighting-the-dark-factory.html">Related essay · Lighting the Dark Factory</a></footer>
 </main>
 <script>
 const second = document.getElementById('second')
-const results = document.getElementById('results')
+const rows = document.getElementById('results').rows
 const verdict = document.getElementById('verdict')
-function run() {
-  results.replaceChildren()
-  let survives = true
-  for (const [done, expected] of [[1, 33], [2, 66]]) {
-    if (done === 2 && !second.checked) continue
-    const row = results.insertRow()
-    row.insertCell().textContent = `${done}/3`
-    row.insertCell().textContent = `${expected}%`
-    const value = 100 * done / 3
-    const mutant = Math.round(value)
-    for (const actual of [Math.floor(value), mutant]) {
-      const cell = row.insertCell()
-      cell.className = actual === expected ? 'pass' : 'fail'
-      cell.textContent = `${actual}% ${cell.className}`
+
+function compare() {
+  const errors = []
+  for (const [i, received, expected] of [[0, 1, 33], [1, 2, 66]]) {
+    const row = rows[i]
+    row.hidden = i === 1 && !second.checked
+    if (row.hidden) continue
+    const percent = 100 * received / 3
+    const results = [Math.floor(percent), Math.round(percent)]
+    for (const [j, actual] of results.entries()) {
+      const cell = row.cells[j + 2]
+      const wrong = actual !== expected
+      cell.textContent = actual + '%'
+      cell.classList.toggle('fail', wrong)
+      cell.setAttribute('aria-label', actual + (wrong ? '%, failed' : '%, passed'))
+      if (wrong) errors.push((j === 0 ? 'Math.floor' : 'Math.round') + ' fails at ' + received + ' MiB.')
     }
-    if (mutant !== expected) survives = false
   }
-  verdict.textContent = survives ? 'Mutant survives. All active tests pass for Math.round.'
-    : 'Mutant killed. Math.round fails the 2/3 test.'
+  verdict.textContent = errors.length ? errors.join(' ') : 'Both versions pass.'
 }
-second.addEventListener('change', run)
-run()
-document.getElementById('experiment').hidden = false
+second.addEventListener('change', compare)
+compare()
+second.labels[0].hidden = false
 </script>
 </body>
 </html>
